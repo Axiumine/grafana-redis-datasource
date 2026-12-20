@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   sign:
-    runs-on: [self-hosted, Linux, X64]
+    runs-on: [app1]
 
     permissions:
       contents: write # Upload the bundle to the release.
