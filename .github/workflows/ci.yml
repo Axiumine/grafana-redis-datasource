@@ -10,8 +10,8 @@ permissions:
 
 jobs:
   build:
-    # Dependabot pull requests run on the CI runners outside the LAN (label dependabot-ci).
-    runs-on: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && 'dependabot-ci' || fromJSON('["self-hosted","Linux","X64"]') }}
+    # Dependabot pull requests and pushes to dependabot/** run on the CI runners outside the LAN (label dependabot-ci).
+    runs-on: ${{ (github.event.pull_request.user.login == 'dependabot[bot]' || github.actor == 'dependabot[bot]' || startsWith(github.ref, 'refs/heads/dependabot/')) && 'dependabot-ci' || fromJSON('["self-hosted","Linux","X64"]') }}
 
     env:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}

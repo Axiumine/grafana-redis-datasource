@@ -13,7 +13,7 @@ describes working on it.
 | Go         | 1.26.8 or newer               | `go.mod` states the floor, and it is a floor for the toolchain, not only for the language |
 | Mage       | any recent release            | builds the backend for all six targets                                                    |
 | Docker     | any recent release            | runs Grafana, the Redis under test, and both Qodana linters                               |
-| Qodana CLI | any recent release            | only needed to run the pre-commit gate locally                                            |
+| Qodana CLI | any recent release            | only needed to run Qodana by hand                                                         |
 
 Go is not on `PATH` in every shell:
 
@@ -108,11 +108,9 @@ qodana scan --config qodana-go.yaml --results-dir .qodana/go
 qodana scan --config qodana-js.yaml --results-dir .qodana/js
 ```
 
-`.githooks/pre-commit` runs both over the working tree and rejects the commit
-when the gate fails. It is slow, since each linter is a separate Docker image:
-narrow it with `QODANA_LINTERS=go`, or bypass it with `SKIP_QODANA=1` when the
-failure is not the commit's to fix. Without a `QODANA_TOKEN` it skips loudly
-rather than blocking.
+No git hook runs Qodana: `.github/workflows/qodana.yml` runs both linters on every
+push, of a branch or of a tag, and fails when the gate does. The hooks check only the
+commit message.
 
 ## Packaging a release
 
