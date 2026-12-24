@@ -1,7 +1,7 @@
 # Modified in 2026 by Axiumine, from the original in
 # RedisGrafana/grafana-redis-datasource at 09df07a. See NOTICE and CHANGELOG.md.
 
-FROM golang:1.26.10@sha256:670bb5aa5349ae03b8516764718486f4f16399134bdc9acd0c46a23f043ab05c
+FROM golang:1.26.12@sha256:32e4116251cf38ec753a68834050bf4c973d3fd6678ffc02a0d932d1bcd4b0f3
 
 WORKDIR /app
 ADD . /app

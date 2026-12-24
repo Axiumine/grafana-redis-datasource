@@ -10,7 +10,7 @@ describes working on it.
 | ---------- | ----------------------------- | ----------------------------------------------------------------------------------------- |
 | Node.js    | 24, the version `.nvmrc` pins | `package.json` accepts anything from 22 up, CI builds on the pinned one                   |
 | Yarn       | 1.x                           | `yarn.lock` is a v1 lockfile                                                              |
-| Go         | 1.26.8 or newer               | `go.mod` states the floor, and it is a floor for the toolchain, not only for the language |
+| Go         | 1.26.12 or newer              | `go.mod` states the floor, and it is a floor for the toolchain, not only for the language |
 | Mage       | any recent release            | builds the backend for all six targets                                                    |
 | Docker     | any recent release            | runs Grafana, the Redis under test, and both Qodana linters                               |
 | Qodana CLI | any recent release            | only needed to run Qodana by hand                                                         |

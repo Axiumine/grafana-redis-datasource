@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Replaced the deprecated `@grafana/ui` controls of both editors (`LegacyForms`, `Select`, `Form`, `FieldArray`) with `InlineField`, `InlineSwitch`, `SecretInput` and `Combobox`, and the deprecated `toArray` and `DataQuery` of `@grafana/data`. The reducer control now carries a `Reducer` label.
+- Raised the Go floor to 1.26.12 and updated `golang.org/x/net`, `golang.org/x/sys`, `golang.org/x/text`, the OpenTelemetry modules and `github.com/klauspost/compress`, which closes the five vulnerabilities `govulncheck` reported.
 - Removed the pre-commit hook, which ran both Qodana linters: a hook does only light work, and the Qodana workflow runs the same gate on every push of a branch or a tag.
 - Qodana runs its container as `0:0` on a rootless Docker runner: both jobs failed there with `mkdir /data/results/log: permission denied`.
 - CI and Qodana run on the CI runners outside the LAN (label `dependabot-ci`) for Dependabot pull requests and `dependabot/**` pushes, and PR-Agent is skipped for them.

@@ -69,7 +69,7 @@ export class TimeSeriesStreaming {
       /**
        * Add new fields if frame does not have the field
        */
-      const fieldValues = field.values.toArray();
+      const fieldValues = field.values;
       const value = fieldValues[fieldValues.length - 1];
 
       if (!this.frame.fields.some((addedField) => addedField.name === field.name)) {

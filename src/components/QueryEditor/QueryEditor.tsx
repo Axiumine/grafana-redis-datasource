@@ -1,22 +1,12 @@
 // Modified in 2026 by Axiumine, from the original in
 // RedisGrafana/grafana-redis-datasource at 09df07a. See NOTICE and CHANGELOG.md.
 
-import React, { ChangeEvent, PureComponent } from 'react';
+import React, { ChangeEvent, PureComponent, useState } from 'react';
 import { RedisGraph } from 'redis/graph';
 import { css } from '@emotion/css';
 import { QueryEditorProps, SelectableValue } from '@grafana/data';
 import { getDataSourceSrv } from '@grafana/runtime';
-import {
-  Button,
-  FieldArray,
-  Form,
-  InlineFormLabel,
-  Input,
-  LegacyForms,
-  RadioButtonGroup,
-  Select,
-  TextArea,
-} from '@grafana/ui';
+import { Button, InlineFormLabel, Input, RadioButtonGroup, TextArea } from '@grafana/ui';
 import { StreamingDataType, StreamingDataTypes } from '../../constants';
 import { DataSource } from '../../datasource';
 import {
@@ -41,12 +31,35 @@ import {
 } from '../../redis';
 import { RedisDataSourceOptions } from '../../types';
 import { RediSearch, SortDirection, SortDirectionValue } from '../../redis/search';
-import { FieldValuesContainer } from '../../redis/fieldValuesContainer';
+import { SelectField, SwitchField, TextField } from '../fields';
 
 /**
- * Form Field
+ * The Return Fields rows of a RediSearch query. Rows are only ever added.
  */
-const { FormField, Switch } = LegacyForms;
+const ReturnFields = ({ onChange }: { onChange: (event: React.SyntheticEvent<HTMLInputElement>) => void }) => {
+  const [count, setCount] = useState(0);
+
+  return (
+    <form id="returnFieldsForm" onSubmit={(event) => event.preventDefault()}>
+      <div className="gf-form">
+        <InlineFormLabel
+          tooltip="Add return Fields to query to minimize what needs to be pulled back from Redis."
+          width={10}
+        >
+          Return Fields
+        </InlineFormLabel>
+        <Button type="button" id="addReturnFieldButton" onClick={() => setCount(count + 1)}>
+          Add Return Field
+        </Button>
+        <div id="returnFieldInputs">
+          {Array.from({ length: count }, (_, index) => `returnField:${index}`).map((name) => (
+            <Input name={name} key={name} onChange={onChange} />
+          ))}
+        </div>
+      </div>
+    </form>
+  );
+};
 
 /**
  * Editor Property
@@ -316,10 +329,6 @@ export class QueryEditor extends PureComponent<Props> {
    * Render Editor
    */
   render() {
-    const defaultValues: FieldValuesContainer = {
-      fieldArray: [''],
-    };
-
     const {
       keyName,
       aggregation,
@@ -370,15 +379,11 @@ export class QueryEditor extends PureComponent<Props> {
     return (
       <div>
         <div className="gf-form">
-          <InlineFormLabel width={8}>Type</InlineFormLabel>
-          <Select
-            aria-label="Type"
-            className={css`
-              margin-right: 5px;
-            `}
+          <SelectField
+            label="Type"
+            labelWidth={8}
             width={40}
             options={cliDisabled ? QueryType : [...QueryType, QueryTypeCli]}
-            menuPlacement="bottom"
             value={type}
             onChange={this.onTypeChange}
           />
@@ -391,11 +396,10 @@ export class QueryEditor extends PureComponent<Props> {
           )}
           {type && type !== QueryTypeValue.CLI && (
             <>
-              <InlineFormLabel width={8}>Command</InlineFormLabel>
-              <Select
-                aria-label="Command"
+              <SelectField
+                label="Command"
+                labelWidth={8}
                 options={Commands[type]}
-                menuPlacement="bottom"
                 value={command}
                 onChange={this.onCommandChange}
               />
@@ -406,7 +410,7 @@ export class QueryEditor extends PureComponent<Props> {
         {type !== QueryTypeValue.CLI && command && (
           <div className="gf-form">
             {CommandParameters.keyName.includes(command as Redis) && (
-              <FormField
+              <TextField
                 labelWidth={8}
                 inputWidth={30}
                 value={keyName}
@@ -417,7 +421,7 @@ export class QueryEditor extends PureComponent<Props> {
             )}
 
             {CommandParameters.filter.includes(command as RedisTimeSeries) && (
-              <FormField
+              <TextField
                 labelWidth={8}
                 inputWidth={30}
                 value={filter}
@@ -430,11 +434,11 @@ export class QueryEditor extends PureComponent<Props> {
             )}
 
             {CommandParameters.field.includes(command as Redis) && (
-              <FormField labelWidth={8} inputWidth={30} value={field} onChange={this.onFieldChange} label="Field" />
+              <TextField labelWidth={8} inputWidth={30} value={field} onChange={this.onFieldChange} label="Field" />
             )}
 
             {CommandParameters.legend.includes(command as RedisTimeSeries) && (
-              <FormField
+              <TextField
                 labelWidth={8}
                 inputWidth={20}
                 value={legend}
@@ -445,7 +449,7 @@ export class QueryEditor extends PureComponent<Props> {
             )}
 
             {CommandParameters.value.includes(command as RedisTimeSeries) && (
-              <FormField
+              <TextField
                 labelWidth={8}
                 inputWidth={10}
                 value={value}
@@ -456,7 +460,7 @@ export class QueryEditor extends PureComponent<Props> {
             )}
 
             {CommandParameters.legendLabel.includes(command as RedisTimeSeries) && (
-              <FormField
+              <TextField
                 labelWidth={8}
                 inputWidth={10}
                 value={legend}
@@ -466,7 +470,7 @@ export class QueryEditor extends PureComponent<Props> {
             )}
 
             {CommandParameters.valueLabel.includes(command as RedisTimeSeries) && (
-              <FormField
+              <TextField
                 labelWidth={8}
                 inputWidth={10}
                 value={value}
@@ -476,7 +480,7 @@ export class QueryEditor extends PureComponent<Props> {
             )}
 
             {CommandParameters.size.includes(command as Redis) && (
-              <FormField
+              <TextField
                 labelWidth={8}
                 inputWidth={10}
                 value={size}
@@ -487,11 +491,11 @@ export class QueryEditor extends PureComponent<Props> {
             )}
 
             {CommandParameters.cursor.includes(command as Redis) && (
-              <FormField labelWidth={8} inputWidth={10} value={cursor} onChange={this.onCursorChange} label="Cursor" />
+              <TextField labelWidth={8} inputWidth={10} value={cursor} onChange={this.onCursorChange} label="Cursor" />
             )}
 
             {CommandParameters.match.includes(command as Redis) && (
-              <FormField
+              <TextField
                 labelWidth={8}
                 inputWidth={10}
                 value={match}
@@ -518,7 +522,7 @@ export class QueryEditor extends PureComponent<Props> {
 
         {command && CommandParameters.pyFunction.includes(command as RedisGears) && (
           <div className="gf-form">
-            <FormField
+            <TextField
               labelWidth={8}
               inputWidth={30}
               value={keyName}
@@ -555,36 +559,11 @@ export class QueryEditor extends PureComponent<Props> {
         )}
 
         {command && CommandParameters.returnFields.includes(command as RediSearch) && (
-          <Form id="returnFieldsForm" onSubmit={() => true} defaultValues={defaultValues}>
-            {({ control }) => (
-              <div className="gf-form">
-                <InlineFormLabel
-                  tooltip="Add return Fields to query to minimize what needs to be pulled back from Redis."
-                  width={10}
-                >
-                  Return Fields
-                </InlineFormLabel>
-                <FieldArray name="returnFields" control={control}>
-                  {({ fields, append }) => (
-                    <>
-                      <Button id="addReturnFieldButton" onClick={() => append({})}>
-                        Add Return Field
-                      </Button>
-                      <div id="returnFieldInputs">
-                        {fields.map((field, index) => (
-                          <Input name={`returnField:${index}`} key={field.id} onChange={this.onReturnFieldChange} />
-                        ))}
-                      </div>
-                    </>
-                  )}
-                </FieldArray>
-              </div>
-            )}
-          </Form>
+          <ReturnFields onChange={this.onReturnFieldChange} />
         )}
 
         {command && CommandParameters.offset.includes(command as RediSearch) && (
-          <FormField
+          <TextField
             labelWidth={8}
             inputWidth={10}
             value={offset}
@@ -596,7 +575,7 @@ export class QueryEditor extends PureComponent<Props> {
         )}
 
         {command && CommandParameters.limit.includes(command as RediSearch) && (
-          <FormField
+          <TextField
             labelWidth={8}
             inputWidth={10}
             value={count}
@@ -609,18 +588,17 @@ export class QueryEditor extends PureComponent<Props> {
 
         {command && CommandParameters.sortBy.includes(command as RediSearch) && (
           <div className="gf-form">
-            <InlineFormLabel width={8}>Sort Direction</InlineFormLabel>
-            <Select
-              aria-label="Sort Direction"
-              onChange={this.onSortDirectionChange}
-              options={SortDirection}
+            <SelectField
+              label="Sort Direction"
+              labelWidth={8}
               width={20}
-              value={sortDirection}
-              defaultValue={SortDirectionValue.NONE}
+              options={SortDirection}
+              value={sortDirection ?? SortDirectionValue.NONE}
+              onChange={this.onSortDirectionChange}
             />
             {sortDirection && sortDirection !== SortDirectionValue.NONE && (
               <div>
-                <FormField
+                <TextField
                   labelWidth={8}
                   inputWidth={10}
                   value={sortBy}
@@ -635,17 +613,13 @@ export class QueryEditor extends PureComponent<Props> {
 
         {type === QueryTypeValue.REDIS && command && CommandParameters.zrangeQuery.includes(command as Redis) && (
           <div className="gf-form">
-            <InlineFormLabel width={8}>Range Query</InlineFormLabel>
-            <Select
-              aria-label="Range Query"
-              className={css`
-                margin-right: 5px;
-              `}
-              options={ZRangeQuery}
+            <SelectField
+              label="Range Query"
+              labelWidth={8}
               width={30}
-              onChange={this.onZRangeQueryChange}
+              options={ZRangeQuery}
               value={zrangeQuery}
-              menuPlacement="bottom"
+              onChange={this.onZRangeQueryChange}
             />
           </div>
         )}
@@ -653,7 +627,7 @@ export class QueryEditor extends PureComponent<Props> {
         {type !== QueryTypeValue.CLI && command && (
           <div className="gf-form">
             {CommandParameters.start.includes(command as Redis) && (
-              <FormField
+              <TextField
                 labelWidth={8}
                 inputWidth={10}
                 value={start}
@@ -665,7 +639,7 @@ export class QueryEditor extends PureComponent<Props> {
             )}
 
             {CommandParameters.end.includes(command as Redis) && (
-              <FormField
+              <TextField
                 labelWidth={8}
                 inputWidth={10}
                 value={end}
@@ -677,15 +651,15 @@ export class QueryEditor extends PureComponent<Props> {
             )}
 
             {CommandParameters.min.includes(command as Redis) && (
-              <FormField labelWidth={8} inputWidth={10} value={min} onChange={this.onMinChange} label="Minimum" />
+              <TextField labelWidth={8} inputWidth={10} value={min} onChange={this.onMinChange} label="Minimum" />
             )}
 
             {CommandParameters.max.includes(command as Redis) && (
-              <FormField labelWidth={8} inputWidth={10} value={max} onChange={this.onMaxChange} label="Maximum" />
+              <TextField labelWidth={8} inputWidth={10} value={max} onChange={this.onMaxChange} label="Maximum" />
             )}
 
             {CommandParameters.count.includes(command as Redis) && (
-              <FormField
+              <TextField
                 labelWidth={8}
                 inputWidth={10}
                 value={count}
@@ -696,7 +670,7 @@ export class QueryEditor extends PureComponent<Props> {
             )}
 
             {CommandParameters.samples.includes(command as Redis) && (
-              <FormField
+              <TextField
                 labelWidth={8}
                 inputWidth={10}
                 value={samples}
@@ -712,13 +686,12 @@ export class QueryEditor extends PureComponent<Props> {
 
         {type === QueryTypeValue.REDIS && command && CommandParameters.section.includes(command as Redis) && (
           <div className="gf-form">
-            <InlineFormLabel width={8}>Section</InlineFormLabel>
-            <Select
-              aria-label="Section"
+            <SelectField
+              label="Section"
+              labelWidth={8}
               options={InfoSections}
-              onChange={this.onInfoSectionChange}
               value={section}
-              menuPlacement="bottom"
+              onChange={this.onInfoSectionChange}
             />
           </div>
         )}
@@ -727,20 +700,16 @@ export class QueryEditor extends PureComponent<Props> {
           command &&
           CommandParameters.aggregation.includes(command as RedisTimeSeries) && (
             <div className="gf-form">
-              <InlineFormLabel width={8}>Aggregation</InlineFormLabel>
-              <Select
-                aria-label="Aggregation"
-                className={css`
-                  margin-right: 5px;
-                `}
-                options={Aggregations}
+              <SelectField
+                label="Aggregation"
+                labelWidth={8}
                 width={30}
-                onChange={this.onAggregationChange}
+                options={Aggregations}
                 value={aggregation}
-                menuPlacement="bottom"
+                onChange={this.onAggregationChange}
               />
               {aggregation && (
-                <FormField
+                <TextField
                   labelWidth={8}
                   value={bucket}
                   type="number"
@@ -750,9 +719,9 @@ export class QueryEditor extends PureComponent<Props> {
                 />
               )}
               {aggregation && bucket && CommandParameters.fill.includes(command as RedisTimeSeries) && (
-                <Switch
+                <SwitchField
                   label="Fill Missing"
-                  labelClass="width-10"
+                  labelWidth={10}
                   tooltip="If checked, the datasource will fill missing intervals."
                   checked={fill || false}
                   onChange={this.onFillChange}
@@ -765,7 +734,7 @@ export class QueryEditor extends PureComponent<Props> {
           command &&
           CommandParameters.tsGroupBy.includes(command as RedisTimeSeries) && (
             <div className="gf-form">
-              <FormField
+              <TextField
                 labelWidth={8}
                 inputWidth={10}
                 value={tsGroupByLabel}
@@ -774,29 +743,29 @@ export class QueryEditor extends PureComponent<Props> {
                 tooltip="The label to group your time-series by for your reduction"
               />
               {tsGroupByLabel && (
-                <Select
-                  aria-label="Reducer"
-                  options={Reducers}
+                <SelectField
+                  label="Reducer"
+                  labelWidth={8}
                   width={30}
-                  onChange={this.onTsReducerChange}
+                  options={Reducers}
                   value={tsReducer}
-                  menuPlacement="bottom"
+                  onChange={this.onTsReducerChange}
                 />
               )}
             </div>
           )}
 
         <div className="gf-form">
-          <Switch
+          <SwitchField
             label="Streaming"
-            labelClass="width-8"
+            labelWidth={8}
             tooltip="If checked, the datasource keeps a rolling series and polls on its own Interval, which the dashboard refresh no longer drives. Set Interval to 0 to be driven by the refresh again while keeping the series."
             checked={streaming || false}
             onChange={this.onStreamingChange}
           />
           {streaming && (
             <>
-              <FormField
+              <TextField
                 labelWidth={8}
                 value={streamingInterval}
                 type="number"
@@ -805,7 +774,7 @@ export class QueryEditor extends PureComponent<Props> {
                 tooltip="How often this query is run while streaming, in milliseconds. Default is 1000ms, and it replaces the dashboard refresh interval rather than following it. Set it to 0 to follow the dashboard refresh instead, one reading per refresh. Where a panel has several streaming targets the smallest value wins."
                 placeholder="1000"
               />
-              <FormField
+              <TextField
                 labelWidth={8}
                 value={streamingCapacity}
                 type="number"
@@ -830,7 +799,7 @@ export class QueryEditor extends PureComponent<Props> {
               onChange={this.onStreamingDataTypeChange}
             />
             {streamingDataType !== StreamingDataType.DATAFRAME && (
-              <FormField
+              <TextField
                 className={css`
                   margin-left: 5px;
                 `}

@@ -49,9 +49,9 @@ jest.mock('@grafana/runtime', () => ({
  * Locators
  *
  * A real render only exposes what a user can reach, so each kind of control is addressed the way
- * it is labelled: `FormField` and the legacy `Switch` tie their label to the input with `htmlFor`,
- * while `Select`, `TextArea` and `RadioButtonGroup` sit next to a bare `InlineFormLabel` and carry
- * an `aria-label` of their own.
+ * it is labelled: `InlineField` ties its label to the input, switch or combobox with `htmlFor`,
+ * while `TextArea` and `RadioButtonGroup` sit next to a bare `InlineFormLabel` and carry an
+ * `aria-label` of their own.
  */
 const field = (label: string) => () => screen.queryByLabelText<HTMLInputElement>(label);
 const textArea = (label: string) => () => screen.queryByRole<HTMLTextAreaElement>('textbox', { name: label });
@@ -59,25 +59,23 @@ const select = (label: string) => () => screen.queryByRole<HTMLInputElement>('co
 const radioGroup = (label: string) => () => screen.queryByRole('radiogroup', { name: label });
 
 /**
- * `react-select` keeps its search input empty and renders the selected option's label beside it,
- * in the value container, so that is where the current value has to be read from.
+ * A closed `Combobox` shows the label of its value in the input itself.
  */
-const selectedOptionLabel = (element: HTMLElement): string =>
-  element.closest('[class*="grafana-select-value-container"]')?.textContent ?? '';
+const selectedOptionLabel = (element: HTMLElement): string => (element as HTMLInputElement).value;
 
 /**
  * An option renders its label and its description one after the other, so its accessible name is
  * the two concatenated. Matching on the label alone would also match every option whose label
  * merely starts with it, hence the comparison against the label element itself.
  */
-const byOptionLabel = (option: SelectableValue) => (_name: string, element: Element | null) =>
-  element?.querySelector('span')?.textContent === option.label;
+const queryOption = (option: SelectableValue) =>
+  screen.queryAllByRole('option').find((element) => within(element).queryByText(option.label!) !== null) ?? null;
 
 const openMenu = (element: HTMLElement) => fireEvent.keyDown(element, { key: 'ArrowDown', code: 'ArrowDown' });
 
 const selectOption = (element: HTMLElement, option: SelectableValue) => {
   openMenu(element);
-  fireEvent.click(screen.getByRole('option', { name: byOptionLabel(option) }));
+  fireEvent.click(queryOption(option)!);
 };
 
 /**
@@ -112,6 +110,15 @@ describe('QueryEditor', () => {
 
   const renderEditor = (query: RedisQuery) =>
     render(<QueryEditor datasource={{} as any} query={query} onRunQuery={onRunQuery} onChange={onChange} />);
+
+  /**
+   * The menu of a `Combobox` is virtualised: it renders only the options that fit in the height it
+   * measures, and jsdom measures every element as empty.
+   */
+  beforeAll(() => {
+    jest.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(2000);
+    jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(500);
+  });
 
   beforeEach(() => {
     onRunQuery.mockReset();
@@ -225,7 +232,7 @@ describe('QueryEditor', () => {
       expect(selectedOptionLabel(testedComponent)).toEqual(QueryTypeCli.label);
 
       openMenu(testedComponent);
-      expect(screen.queryByRole('option', { name: byOptionLabel(QueryTypeCli) })).toBeInTheDocument();
+      expect(queryOption(QueryTypeCli)).toBeInTheDocument();
     });
 
     it('CLI should not be seen if disabled', () => {
@@ -236,7 +243,7 @@ describe('QueryEditor', () => {
       expect(selectedOptionLabel(testedComponent)).toEqual(QueryType[0].label);
 
       openMenu(testedComponent);
-      expect(screen.queryByRole('option', { name: byOptionLabel(QueryTypeCli) })).not.toBeInTheDocument();
+      expect(queryOption(QueryTypeCli)).not.toBeInTheDocument();
     });
 
     it('Should call onTypeChange when onChange prop was called', () => {

@@ -77,7 +77,7 @@ export class DataSource extends DataSourceWithBackend<RedisQuery, RedisDataSourc
         switchMap$((data: DataFrame) => data.fields),
         map$((field) => {
           const values: MetricFindValue[] = [];
-          field.values.toArray().forEach((value) => {
+          field.values.forEach((value) => {
             values.push({ text: value });
           });
 
