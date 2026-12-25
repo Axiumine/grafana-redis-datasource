@@ -1,13 +1,12 @@
+// Modified in 2026 by Axiumine, from the original in
+// RedisGrafana/grafana-redis-datasource at 09df07a. See NOTICE and CHANGELOG.md.
+
 import React, { ChangeEvent, PureComponent } from 'react';
 import { DataSourcePluginOptionsEditorProps } from '@grafana/data';
-import { Button, InlineFormLabel, LegacyForms, RadioButtonGroup, TextArea } from '@grafana/ui';
+import { Button, InlineFormLabel, RadioButtonGroup, TextArea } from '@grafana/ui';
 import { ClientType, ClientTypeValue } from '../../constants';
 import { RedisDataSourceOptions, RedisSecureJsonData } from '../../types';
-
-/**
- * Form Field
- */
-const { SecretFormField, FormField, Switch } = LegacyForms;
+import { SecretField, SwitchField, TextField } from '../fields';
 
 /**
  * Editor Property
@@ -219,7 +218,7 @@ export class ConfigEditor extends PureComponent<Props, State> {
         </div>
 
         <div className="gf-form">
-          <FormField
+          <TextField
             label="Address"
             labelWidth={10}
             inputWidth={20}
@@ -235,9 +234,9 @@ export class ConfigEditor extends PureComponent<Props, State> {
         </div>
 
         <div className="gf-form">
-          <Switch
+          <SwitchField
             label="ACL"
-            labelClass="width-10"
+            labelWidth={10}
             tooltip="Allows certain connections to be limited in terms of the commands that can be executed and the keys that can be accessed"
             checked={jsonData.acl || false}
             onChange={(event) => {
@@ -247,7 +246,7 @@ export class ConfigEditor extends PureComponent<Props, State> {
           />
 
           {jsonData.acl && (
-            <FormField
+            <TextField
               label="Username"
               labelWidth={10}
               inputWidth={10}
@@ -261,7 +260,7 @@ export class ConfigEditor extends PureComponent<Props, State> {
         </div>
 
         <div className="gf-form">
-          <SecretFormField
+          <SecretField
             isConfigured={(secureJsonFields && secureJsonFields.password) as boolean}
             value={secureJsonData.password || ''}
             label="Password"
@@ -275,7 +274,7 @@ export class ConfigEditor extends PureComponent<Props, State> {
         </div>
 
         <div className="gf-form">
-          <FormField
+          <TextField
             label="Pool Size"
             labelWidth={10}
             inputWidth={10}
@@ -293,7 +292,7 @@ export class ConfigEditor extends PureComponent<Props, State> {
             <br />
             <h3 className="page-heading">Sentinel</h3>
             <div className="gf-form">
-              <FormField
+              <TextField
                 label="Master Name"
                 labelWidth={10}
                 inputWidth={10}
@@ -305,9 +304,9 @@ export class ConfigEditor extends PureComponent<Props, State> {
               />
             </div>
             <div className="gf-form">
-              <Switch
+              <SwitchField
                 label="Sentinel ACL"
-                labelClass="width-10"
+                labelWidth={10}
                 tooltip="Allows certain connections to be limited in terms of the commands that can be executed and the keys that can be accessed"
                 checked={jsonData.sentinelAcl || false}
                 onChange={(event) => {
@@ -317,7 +316,7 @@ export class ConfigEditor extends PureComponent<Props, State> {
               />
 
               {jsonData.sentinelAcl && (
-                <FormField
+                <TextField
                   label="Sentinel Username"
                   labelWidth={10}
                   inputWidth={10}
@@ -334,7 +333,7 @@ export class ConfigEditor extends PureComponent<Props, State> {
             </div>
 
             <div className="gf-form">
-              <SecretFormField
+              <SecretField
                 isConfigured={(secureJsonFields && secureJsonFields.sentinelPassword) as boolean}
                 value={secureJsonData.sentinelPassword || ''}
                 label="Sentinel Password"
@@ -353,7 +352,7 @@ export class ConfigEditor extends PureComponent<Props, State> {
         <h3 className="page-heading">Advanced settings</h3>
 
         <div className="gf-form">
-          <FormField
+          <TextField
             label="Timeout, sec"
             labelWidth={10}
             inputWidth={10}
@@ -362,7 +361,7 @@ export class ConfigEditor extends PureComponent<Props, State> {
             placeholder="10"
             tooltip="Sets the duration in seconds for connect, read and write timeouts."
           />
-          <FormField
+          <TextField
             label="Ping Interval, sec"
             labelWidth={10}
             inputWidth={10}
@@ -376,7 +375,7 @@ export class ConfigEditor extends PureComponent<Props, State> {
         </div>
 
         <div className="gf-form">
-          <FormField
+          <TextField
             label="Pipeline Window, μs"
             labelWidth={10}
             inputWidth={10}
@@ -386,9 +385,9 @@ export class ConfigEditor extends PureComponent<Props, State> {
             tooltip="Sets the duration in microseconds after which internal pipelines will be flushed.
             If window is zero then implicit pipelining will be disabled."
           />
-          <Switch
+          <SwitchField
             label="Disable CLI"
-            labelClass="width-10"
+            labelWidth={10}
             tooltip="Disable Command-Line interface in the Query Editor"
             checked={jsonData.cliDisabled || false}
             onChange={(event) => {
@@ -402,9 +401,9 @@ export class ConfigEditor extends PureComponent<Props, State> {
         <h3 className="page-heading">TLS</h3>
 
         <div className="gf-form-inline">
-          <Switch
+          <SwitchField
             label="Client Authentication"
-            labelClass="width-10"
+            labelWidth={10}
             checked={jsonData.tlsAuth || false}
             onChange={(event) => {
               const jsonData = { ...options.jsonData, tlsAuth: event.currentTarget.checked };
@@ -413,9 +412,9 @@ export class ConfigEditor extends PureComponent<Props, State> {
           />
 
           {jsonData.tlsAuth && (
-            <Switch
+            <SwitchField
               label="Skip Verify"
-              labelClass="width-10"
+              labelWidth={10}
               tooltip="If checked, the server's certificate will not be checked for validity."
               checked={jsonData.tlsSkipVerify || false}
               onChange={(event) => {

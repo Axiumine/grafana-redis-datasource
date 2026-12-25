@@ -2,7 +2,7 @@
 // RedisGrafana/grafana-redis-datasource at 09df07a. See NOTICE and CHANGELOG.md.
 
 import { ReducerValue, ZRangeQueryValue } from 'redis';
-import { DataQuery } from '@grafana/data';
+import type { DataQuery } from '@grafana/schema';
 import { StreamingDataType } from '../constants';
 import { InfoSectionValue } from './info';
 import { QueryTypeValue } from './query';

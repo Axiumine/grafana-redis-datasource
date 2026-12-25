@@ -22,9 +22,9 @@ approved it.
 The project has one maintainer for now, so the maintainer's own changes have no second
 reviewer. The checks stand in for one and are strict: type checking, linting, the
 frontend tests, the backend tests with a 100% coverage floor, `govulncheck`, the
-catalogue's plugin validator, and Qodana, which the pre-commit hook runs before a
-commit is made. Continuous integration runs on every push, and a change that turns it
-red is fixed or reverted before anything else is merged.
+catalogue's plugin validator, and Qodana. Continuous integration runs all of them on
+every push, and a change that turns it red is fixed or reverted before anything else
+is merged.
 
 When there are two or more maintainers, a change is merged when a maintainer other
 than its author has approved it. A disagreement that the maintainers cannot settle is

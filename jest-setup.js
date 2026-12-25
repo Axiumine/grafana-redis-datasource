@@ -27,3 +27,8 @@ Object.assign(global, {
   IntersectionObserver: global.IntersectionObserver || ObserverStub,
   ResizeObserver: global.ResizeObserver || ObserverStub,
 });
+
+/**
+ * jsdom implements no canvas, and the menu of a `Combobox` measures its option labels on one.
+ */
+HTMLCanvasElement.prototype.getContext = () => ({ measureText: (text) => ({ width: text.length * 8 }) });

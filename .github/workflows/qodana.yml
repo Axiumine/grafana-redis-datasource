@@ -27,7 +27,8 @@ jobs:
   # which every repository of the organisation can use. A fork pull request
   # needs the maintainer's approval before any of its workflows runs.
   backend:
-    runs-on: [self-hosted, Linux, X64]
+    # Dependabot pull requests and pushes to dependabot/** run on the CI runners outside the LAN (label dependabot-ci).
+    runs-on: ${{ (github.event.pull_request.user.login == 'dependabot[bot]' || github.actor == 'dependabot[bot]' || startsWith(github.ref, 'refs/heads/dependabot/')) && 'dependabot-ci' || fromJSON('["self-hosted","Linux","X64"]') }}
 
     # Uploading SARIF is the only write; the rest of the workflow stays read-only.
     permissions:
@@ -42,11 +43,22 @@ jobs:
         with:
           fetch-depth: 0 # Qodana reads history to attribute problems to commits.
 
+      # The self-hosted pool and the Dependabot runners use rootless Docker: there the runner's own user is root inside
+      # the container, and the image's default user cannot write the results directory ("mkdir /data/results/log:
+      # permission denied"). On a rootful daemon the default stays: 0:0 would leave root-owned files.
+      - name: Pick the Qodana container user
+        id: qodana-user
+        if: env.QODANA_TOKEN != ''
+        run: |
+          if docker info --format '{{.SecurityOptions}}' | grep -q 'name=rootless'; then
+            echo "args=,--user,0:0" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Scan backend
         if: env.QODANA_TOKEN != ''
         uses: JetBrains/qodana-action@3e8d76ff0e0241618abd808682f426afe84bab3f # v2026.2.2
         with:
-          args: --config,qodana-go.yaml
+          args: --config,qodana-go.yaml${{ steps.qodana-user.outputs.args }}
           primary-cache-key: qodana-go-${{ github.ref }}-${{ github.sha }}
           additional-cache-key: qodana-go-${{ github.ref }}
 
@@ -61,7 +73,8 @@ jobs:
           category: qodana-go
 
   frontend:
-    runs-on: [self-hosted, Linux, X64]
+    # Dependabot pull requests and pushes to dependabot/** run on the CI runners outside the LAN (label dependabot-ci).
+    runs-on: ${{ (github.event.pull_request.user.login == 'dependabot[bot]' || github.actor == 'dependabot[bot]' || startsWith(github.ref, 'refs/heads/dependabot/')) && 'dependabot-ci' || fromJSON('["self-hosted","Linux","X64"]') }}
 
     # Uploading SARIF is the only write; the rest of the workflow stays read-only.
     permissions:
@@ -76,11 +89,22 @@ jobs:
         with:
           fetch-depth: 0
 
+      # The self-hosted pool and the Dependabot runners use rootless Docker: there the runner's own user is root inside
+      # the container, and the image's default user cannot write the results directory ("mkdir /data/results/log:
+      # permission denied"). On a rootful daemon the default stays: 0:0 would leave root-owned files.
+      - name: Pick the Qodana container user
+        id: qodana-user
+        if: env.QODANA_TOKEN != ''
+        run: |
+          if docker info --format '{{.SecurityOptions}}' | grep -q 'name=rootless'; then
+            echo "args=,--user,0:0" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Scan frontend
         if: env.QODANA_TOKEN != ''
         uses: JetBrains/qodana-action@3e8d76ff0e0241618abd808682f426afe84bab3f # v2026.2.2
         with:
-          args: --config,qodana-js.yaml
+          args: --config,qodana-js.yaml${{ steps.qodana-user.outputs.args }}
           primary-cache-key: qodana-js-${{ github.ref }}-${{ github.sha }}
           additional-cache-key: qodana-js-${{ github.ref }}
 

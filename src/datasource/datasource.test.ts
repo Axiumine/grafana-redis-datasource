@@ -482,11 +482,7 @@ describe('DataSource', () => {
                   fields: [
                     {
                       name: 'get',
-                      values: {
-                        toArray() {
-                          return ['1', '2', '3'];
-                        },
-                      },
+                      values: ['1', '2', '3'],
                     },
                   ],
                   length: 1,
@@ -516,11 +512,7 @@ describe('DataSource', () => {
                 fields: [
                   {
                     name: 'get',
-                    values: {
-                      toArray() {
-                        return new Float64Array([21, 31]);
-                      },
-                    },
+                    values: new Float64Array([21, 31]),
                   },
                 ],
                 length: 1,

@@ -20,7 +20,7 @@ describe('TimeSeriesStreaming', () => {
       {
         name: 'value',
         type: FieldType.string,
-        values: { toArray: jest.fn().mockImplementation(() => ['hello']) },
+        values: ['hello'],
       },
     ]);
     expect(data.length).toEqual(1);
@@ -29,7 +29,7 @@ describe('TimeSeriesStreaming', () => {
       {
         name: 'value',
         type: FieldType.string,
-        values: { toArray: jest.fn().mockImplementation(() => ['world']) },
+        values: ['world'],
       },
     ]);
     expect(data2.length).toEqual(2);
@@ -42,7 +42,7 @@ describe('TimeSeriesStreaming', () => {
       {
         name: 'value',
         type: FieldType.string,
-        values: { toArray: jest.fn().mockImplementation(() => ['hello']) },
+        values: ['hello'],
       },
     ]);
     expect(data.length).toEqual(1);
@@ -62,7 +62,7 @@ describe('TimeSeriesStreaming', () => {
       {
         name: 'value',
         type: FieldType.string,
-        values: { toArray: jest.fn().mockImplementation(() => ['hello', 'world', 'bye']) },
+        values: ['hello', 'world', 'bye'],
       },
     ]);
     expect(data.length).toEqual(1);
@@ -75,7 +75,7 @@ describe('TimeSeriesStreaming', () => {
       {
         name: 'value',
         type: FieldType.string,
-        values: { toArray: jest.fn().mockImplementation(() => ['123']) },
+        values: ['123'],
       },
     ]);
     const value = fieldByName(data, 'value');
@@ -90,7 +90,7 @@ describe('TimeSeriesStreaming', () => {
       {
         name: 'used_memory',
         type: FieldType.number,
-        values: { toArray: jest.fn().mockImplementation(() => [4686704]) },
+        values: [4686704],
       },
     ]);
 
@@ -110,12 +110,12 @@ describe('TimeSeriesStreaming', () => {
       {
         name: 'Timestamp',
         type: FieldType.time,
-        values: { toArray: jest.fn().mockImplementation(() => [1789052949000]) },
+        values: [1789052949000],
       },
       {
         name: 'Duration',
         type: FieldType.number,
-        values: { toArray: jest.fn().mockImplementation(() => [13]) },
+        values: [13],
       },
     ]);
 
@@ -128,7 +128,7 @@ describe('TimeSeriesStreaming', () => {
       {
         name: 'used_memory',
         type: FieldType.number,
-        values: { toArray: jest.fn().mockImplementation(() => [4686704]) },
+        values: [4686704],
       },
     ]);
 
@@ -152,7 +152,7 @@ describe('TimeSeriesStreaming', () => {
       {
         name: 'used_memory',
         type: FieldType.number,
-        values: { toArray: jest.fn().mockImplementation(() => [4686800]) },
+        values: [4686800],
       },
     ]);
     expect(fieldByName(next, 'used_memory').values).toEqual([4686704, 4686800]);
