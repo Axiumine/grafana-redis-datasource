@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The Qodana workflow reads `QODANA_TOKEN` from the maintainer's Infisical with each job's GitHub OIDC token instead of a repository secret. Runs started by Dependabot still skip the scan.
 - Replaced the deprecated `@grafana/ui` controls of both editors (`LegacyForms`, `Select`, `Form`, `FieldArray`) with `InlineField`, `InlineSwitch`, `SecretInput` and `Combobox`, and the deprecated `toArray` and `DataQuery` of `@grafana/data`. The reducer control now carries a `Reducer` label.
 - Raised the Go floor to 1.26.12 and updated `golang.org/x/net`, `golang.org/x/sys`, `golang.org/x/text`, the OpenTelemetry modules and `github.com/klauspost/compress`, which closes the five vulnerabilities `govulncheck` reported.
 - Updated `cross-spawn`, `websocket-driver` and `ws` in `yarn.lock` and pinned `parse5` 8.1.1, which closes the critical and high advisories the catalogue's plugin validator reported. All four are development dependencies.

@@ -109,8 +109,10 @@ qodana scan --config qodana-js.yaml --results-dir .qodana/js
 ```
 
 No git hook runs Qodana: `.github/workflows/qodana.yml` runs both linters on every
-push, of a branch or of a tag, and fails when the gate does. The hooks check only the
-commit message.
+push, of a branch or of a tag, and fails when the gate does. It reads `QODANA_TOKEN`
+from the maintainer's Infisical with the job's GitHub OIDC token; a fork without the
+variables `INFISICAL_IDENTITY_ID` and `INFISICAL_PROJECT_ID` skips the scan. The hooks
+check only the commit message.
 
 ## Packaging a release
 

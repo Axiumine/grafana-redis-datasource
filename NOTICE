@@ -83,6 +83,7 @@ notice at the top, per Apache-2.0 section 4(b):
     src/components/fields.tsx
     .github/dependabot.yml
     .github/workflows/qodana.yml
+    .github/tools/read-infisical-secret.py
     .nvmrc
     eslint.config.mjs
     jest-setup.js
