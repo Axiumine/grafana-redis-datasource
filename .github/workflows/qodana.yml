@@ -13,9 +13,10 @@ name: Qodana
 #
 # No GitHub secret holds QODANA_TOKEN: each job reads it from the owner's
 # Infisical (folders /shared and /grafana-redis-datasource) with its own GitHub
-# OIDC token. Every branch is scanned before it can be merged (`backend` and
-# `frontend` are required checks of the default branch), so the Infisical trust
-# has to cover every branch and tag of this repository.
+# OIDC token. A branch is scanned by its push, before it can be merged
+# (`backend` and `frontend` are required checks of the default branch; a
+# Dependabot run skips the scan), so the Infisical trust has to cover every
+# branch and tag of this repository.
 on:
   push:
   workflow_dispatch:
